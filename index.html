@@ -816,16 +816,12 @@ function avviaGps(){
  if(!isSecureContext||!navigator.geolocation)return motivo({code:2}).then(m=>guasto(locale()||self!==top?m:'Il GPS funziona solo da un indirizzo https. Controlla che l’indirizzo inizi con https://'));
  if(watch!=null)navigator.geolocation.clearWatch(watch);negato=false;
  watch=navigator.geolocation.watchPosition(fix,async e=>{if(e.code===1)negato=true;const m=await motivo(e);if(negato||!ultimo||Date.now()-ultimo.t>15000)guasto(m)},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
-// filtro di Kalman: pesa ogni misura secondo la precisione dichiarata e scarta i salti impossibili
+// percorso: usa le posizioni del telefono cosi come sono (sono gia filtrate dal chip) e scarta solo i salti impossibili
 const metri=(a,b)=>L.CRS.Earth.distance(L.latLng(a),L.latLng(b));
 let kal=null;
-function filtra(c,t){const v=c.speed??1.5;
- if(!kal||t-kal.t>30000){kal={lat:c.latitude,lon:c.longitude,p:c.accuracy**2,t,salti:0};return[kal.lat,kal.lon]}
- const dt=Math.max(.05,(t-kal.t)/1000),d=metri([kal.lat,kal.lon],[c.latitude,c.longitude]);
- if(d>60*dt+3*c.accuracy+20&&kal.salti<3){kal.salti++;return null}
- if(kal.salti>=3){kal=null;return filtra(c,t)}
- const p=kal.p+dt*Math.max(1,2*v)**2,k=p/(p+c.accuracy**2);
- kal={lat:kal.lat+k*(c.latitude-kal.lat),lon:kal.lon+k*(c.longitude-kal.lon),p:(1-k)*p,t,salti:0};return[kal.lat,kal.lon]}
+function filtra(c,t){const q=[c.latitude,c.longitude];
+ if(kal&&t-kal.t<30000&&kal.salti<3&&metri([kal.lat,kal.lon],q)>60*(t-kal.t)/1000+3*c.accuracy+20){kal.salti++;return null}
+ kal={lat:q[0],lon:q[1],t,salti:0};return q}
 // media pesata di piu misure, senza quelle lontane dal gruppo
 function media(m){const med=a=>{a=[...a].sort((x,y)=>x-y);const i=a.length>>1;return a.length%2?a[i]:(a[i-1]+a[i])/2};
  const mc=[med(m.map(x=>x.lat)),med(m.map(x=>x.lon))],D=x=>metri(mc,[x.lat,x.lon]),lim=Math.max(3,2.5*med(m.map(D))),b=m.filter(x=>D(x)<=lim);
@@ -841,7 +837,7 @@ function fix({coords:c,timestamp}){const t=Date.now();let ll=[c.latitude,c.longi
  if(segui&&!vista&&!bozza)map.setView(ll,primo?16:map.getZoom(),{animate:!primo});
  if(!rec||c.accuracy>30)return;ll=filtra(c,t);if(!ll)return;
  let s=rec.segs.at(-1);const a=s.at(-1),p=[+ll[0].toFixed(7),+ll[1].toFixed(7),t,Math.round(c.accuracy),c.altitude==null?null:Math.round(c.altitude)];
- if(a){const d=map.distance([a[0],a[1]],ll);if(d<Math.max(5,c.accuracy/3)||(c.speed!=null&&c.speed<.3&&d<15))return;
+ if(a){const d=map.distance([a[0],a[1]],ll);if(d<Math.max(5,c.accuracy/3))return;
   if(t-a[2]>60000&&d>300){rec.segs.push(s=[]);rec.buchi=(rec.buchi||0)+1;avviso('Registrazione interrotta per '+fdur(t-a[2])+': il tratto mancante è tratteggiato e non è contato. Tieni lo schermo acceso.',15000);s.push(p);if(!vista)disegna(rec);salvaRec();return}
   rec.dist+=d}
  s.push(p);if(!vista){if(linea){linea.addLatLng(ll);punto(p)}else disegna(rec)}
@@ -866,13 +862,13 @@ function ant(){$('ant').hidden=!fotoD;if(fotoD)$('ant').src=fotoD;$('fotoT').tex
 let dur=+(ls('dur')??10);$('dur').value=dur;$('dur').onchange=e=>{dur=+e.target.value;ls('dur',dur)};
 // raccoglie misure per "dur" secondi; null se annullato
 async function misura(){const u=await fresca();if(!dur)return{...u,n:1};
- camp=[{...u,ts:-1}];const t0=Date.now();let fine=null,giro=false;$('misNo').onclick=()=>fine='no';$('misOk').onclick=()=>fine='ok';$('dMis').oncancel=()=>fine='no';$('dMis').showModal();
- try{while(!fine){const p=(Date.now()-t0)/1000,m=media(camp);$('misB').value=Math.min(1,p/dur);$('misT').textContent=`${Math.max(0,Math.ceil(dur-p))} s · ±${Math.ceil(m.acc)} m · ${camp.length} misure`;
+ camp=[{...u,ts:-1}];const t0=Date.now(),buone=()=>{const b=camp.filter(x=>x.t-t0>3000);return media(b.length>=3?b:camp)};let fine=null,giro=false;$('misNo').onclick=()=>fine='no';$('misOk').onclick=()=>fine='ok';$('dMis').oncancel=()=>fine='no';$('dMis').showModal();
+ try{while(!fine){const p=(Date.now()-t0)/1000,m=buone();$('misB').value=Math.min(1,p/dur);$('misT').textContent=`${Math.max(0,Math.ceil(dur-p))} s · ±${Math.ceil(m.acc)} m · ${camp.length} misure`;
    if(p>=dur)break;if(camp.slice(-2).length===2&&camp.slice(-2).every(x=>x.v>1)||map.distance([u.lat,u.lon],[camp.at(-1).lat,camp.at(-1).lon])>Math.max(15,3*u.acc))fine='mosso';
    if(!giro){giro=true;navigator.geolocation.getCurrentPosition(g=>{giro=false;if(camp)fix(g)},()=>giro=false,{enableHighAccuracy:true,maximumAge:0,timeout:3000})}
    await new Promise(k=>setTimeout(k,250))}
   if(fine==='no'){avviso('Annullato: niente salvato.',4000);return null}
-  return fine==='mosso'?{...u,n:1,mosso:true}:media(camp)}finally{camp=null;$('dMis').close()}}
+  return fine==='mosso'?{...u,n:1,mosso:true}:buone()}finally{camp=null;$('dMis').close()}}
 const qual=u=>({acc:Math.ceil(u.acc),misure:u.n,...(u.disp!=null?{disp:u.disp}:{})});
 const testoQ=p=>p.acc?'±'+p.acc+' m'+(p.misure>1?`, media di ${p.misure} misure`:''):'messo a mano';
 $('pin').onclick=async()=>{try{const u=await misura();if(u)apriPin({lat:u.lat,lon:u.lon,...qual(u),t:Date.now()})}catch{avviso('Posizione non disponibile. Puoi tenere premuto sulla mappa per mettere il pin a mano.',8000)}};
@@ -884,7 +880,7 @@ for(const[i,x]of[['sRE',RE],['sES',ES]])$(i).onclick=()=>{stP=x;ls('statoP',x);t
 $('poz').onclick=()=>{if(rec)$('dSim').showModal()};$('simNo').onclick=()=>$('dSim').close();$('rip').onclick=()=>segna(usato.t,usato.x);
 async function segna(tipo,st){if(!rec||$('poz').disabled)return;const t=rec;$('poz').disabled=$('rip').disabled=true;try{let u;try{u=await misura()}catch{return avviso(tipo+' NON salvato: manca il GPS. Riprova o tieni premuto sulla mappa.',10000)}
  if(!u)return;const n=Date.now(),lat=+u.lat.toFixed(7),lon=+u.lon.toFixed(7),acc=Math.ceil(u.acc),p={id:uid(),trackId:t.id,t:n,lat,lon,...qual(u),tipo,...(st?{stato:st}:{}),num:await numero(t.id,tipo),nota:'',foto:null};
- await put('pins',p);const s=t.segs.at(-1),a=s.at(-1),d=a?map.distance([a[0],a[1]],[lat,lon]):1;if(d>=1&&acc<=50){t.dist+=a?d:0;s.push([lat,lon,n,acc,null]);kal={lat,lon,p:acc**2/2,t:n,salti:0};await salva(t);if(!vista)disegna(t)}
+ await put('pins',p);const s=t.segs.at(-1),a=s.at(-1),d=a?map.distance([a[0],a[1]],[lat,lon]):1;if(d>=1&&acc<=50){t.dist+=a?d:0;s.push([lat,lon,n,acc,null]);kal={lat,lon,t:n,salti:0};await salva(t);if(!vista)disegna(t)}
  navigator.vibrate?.(80);await mostraPin();avviso(`${nomeP(p)}${st?' '+st.toLowerCase():''} salvato, ${testoQ(p)}.`+(u.mosso?' Ti muovevi: ho usato una sola misura.':acc>10?' GPS poco preciso: controlla la posizione.':' Toccalo per aggiungere nota o foto.'),6000)}catch{avviso(tipo+' NON salvato: memoria piena.',10000)}finally{setTimeout(()=>$('poz').disabled=$('rip').disabled=false,700)}};
 map.on('contextmenu',e=>!bozza&&apriPin({lat:e.latlng.lat,lon:e.latlng.lng}));
 $('foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);fotoD=c.toDataURL('image/jpeg',.8);ant()}catch{$('fotoT').textContent='Foto non leggibile, provane un’altra'}};
