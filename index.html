@@ -686,6 +686,7 @@ footer{color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .seg{display:flex;margin-bottom:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.seg button{flex:1;border-radius:0;background:#fff;color:var(--ink)}.seg [aria-pressed=true]{color:#fff;background:#c9211e}#sES[aria-pressed=true]{background:#14756c}#sim h3{grid-column:1/-1;margin:6px 0 0;font-size:16px}
 #misT{font-size:22px;font-weight:700;margin:0 0 10px;font-variant-numeric:tabular-nums}progress{width:100%;height:16px;accent-color:var(--blu)}
 #sim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sim button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:92px;padding:8px 4px;background:#fff;border:1.5px solid var(--riga);color:var(--ink);font-size:13px;line-height:1.15}#sim svg{width:44px;height:44px}
+#aNorm.reg #poz,#aNorm.reg #rip{min-height:78px;font-size:19px}#aNorm.reg #rip{font-size:15px}
 #aNorm.reg{display:grid;grid-template-columns:1fr 1fr}#rip{background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:1.15;text-align:left}#rip svg{width:34px;height:34px;flex:none}
 .sm{width:38px;height:38px;position:relative;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #0007)}.sm svg{width:38px;height:38px}.sm b{position:absolute;right:-7px;top:-5px;background:#14202e;color:#fff;border-radius:9px;font:700 11px/17px Roboto,sans-serif;min-width:17px;padding:0 4px;text-align:center}
 #rec{background:#fff;color:var(--blu)}#rec.on{background:var(--rosso);color:#fff}#pin{background:var(--scuro);color:#fff;border:2px solid #fff}
@@ -716,7 +717,7 @@ input[type=text],textarea,select{width:100%;min-height:48px;padding:10px;border:
 <label>Foto</label><label class="foto"><input type="file" id="foto" accept="image/*"><span id="fotoT">Scatta o scegli una foto</span></label><img class="ant" id="ant" alt="Anteprima" hidden>
 <div class="gr"><button type="button" class="sec" id="pinNo">Annulla</button><button class="pr">Salva pin</button></div><div class="gr" id="pinDelR" style="grid-template-columns:1fr"><button type="button" class="del" id="pinDel">Elimina pin</button></div></form></dialog>
 <dialog id="dMis"><div class="corpo"><h2>Misuro la posizione: resta fermo</h2><p id="misT" role="status"></p><progress id="misB" max="1" value="0"></progress><p class="nota">Tieni il telefono sopra il punto, lontano da muri e auto. Se ti muovi, la media si ferma.</p><div class="gr"><button class="sec" id="misNo">Annulla</button><button class="pr" id="misOk">Salva subito</button></div></div></dialog>
-<dialog id="dSim"><div class="corpo"><h2>Che cosa segni qui?</h2><div class="seg" role="group" aria-label="Stato del pozzetto"><button id="sRE">Realizzato</button><button id="sES">Esistente</button></div><div id="sim"></div><label for="dur">Precisione dei punti</label><select id="dur"><option value="0">Subito, una misura</option><option value="10">Media di 10 secondi</option><option value="30">Media di 30 secondi</option><option value="60">Media di 60 secondi</option></select><p class="nota">Il simbolo viene salvato nella tua posizione appena lo tocchi. Nota e foto si aggiungono dopo.</p><div class="gr" style="grid-template-columns:1fr"><button class="sec" id="simNo">Annulla</button></div></div></dialog>
+<dialog id="dSim"><div class="corpo"><h2>Che cosa segni qui?</h2><div class="seg" role="group" aria-label="Stato del pozzetto"><button id="sRE">Realizzato</button><button id="sES">Esistente</button></div><div id="sim"></div><label for="dur">Precisione dei punti</label><select id="dur"><option value="auto">In auto: quando tocchi Simbolo</option><option value="10">Da fermo: media di 10 secondi</option><option value="30">Da fermo: media di 30 secondi</option><option value="60">Da fermo: media di 60 secondi</option></select><p class="nota" id="simN"></p><div class="gr" style="grid-template-columns:1fr"><button class="sec" id="simNo">Annulla</button></div></div></dialog>
 <dialog id="dLista"><div class="corpo"><h2>Le mie tratte</h2><div id="elenco"></div><p class="nota">Tutto resta solo su questo telefono. Se cancelli i dati del browser perdi le tratte: esportale.</p><div class="gr" style="grid-template-columns:1fr"><button class="sec" id="listaNo">Chiudi</button></div></div></dialog>
 <dialog id="dTr"><form class="corpo" id="fTr"><h2>Tratta</h2><label for="nome">Nome</label><input type="text" id="nome" required><p id="info" class="vuoto"></p>
 <div class="gr"><button class="pr">Salva nome</button><button type="button" class="pr" id="vedi">Vedi sulla mappa</button><button type="button" class="sec" id="mod" style="grid-column:1/-1">Modifica vertici</button><button type="button" class="sec" id="gpx">Scarica GPX</button><button type="button" class="sec" id="rep">Scarica report</button><button type="button" class="sec" id="kmz" style="grid-column:1/-1">Scarica KMZ</button><button type="button" class="sec" id="gj">Pozzetti per QGIS</button><button type="button" class="sec" id="gjA">Altri punti per QGIS</button><button type="button" class="del" id="trDel">Elimina</button><button type="button" class="sec" id="trNo">Chiudi</button></div>
@@ -828,8 +829,21 @@ function media(m){const med=a=>{a=[...a].sort((x,y)=>x-y);const i=a.length>>1;re
  let w=0,la=0,lo=0,ac=0;for(const x of b){const k=1/Math.max(1,x.acc)**2;w+=k;la+=k*(x.lat-mc[0]);lo+=k*(x.lon-mc[1]);ac+=k*x.acc}
  const c=[mc[0]+la/w,mc[1]+lo/w],disp=Math.sqrt(b.reduce((a,x)=>a+metri(c,[x.lat,x.lon])**2,0)/b.length);
  return{lat:c[0],lon:c[1],acc:Math.max(ac/w,disp),n:b.length,disp:+disp.toFixed(1)}}
-let camp=null;
-function fix({coords:c,timestamp}){const t=Date.now();let ll=[c.latitude,c.longitude],primo=!ultimo;
+let camp=null,storia=[];
+const attesa=ms=>new Promise(k=>setTimeout(k,ms));
+// posizione nell'istante T del tocco: media se l'auto era ferma, altrimenti interpolata tra la misura prima e quella dopo
+async function istante(T){const lim=Date.now()+2500;navigator.geolocation.getCurrentPosition(fix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:2500});while(!storia.some(x=>x.t>=T)&&Date.now()<lim)await attesa(100);
+ const pr=storia.filter(x=>x.t<=T),a=pr.at(-1),b=storia.find(x=>x.t>T);if(!a&&!b)throw 0;if(!a){if(b.t-T<1500)return{...b,n:1};throw 0}
+ let i=pr.length-1;while(i>0&&pr[i].v<.6&&pr[i].t-pr[i-1].t<5000)i--;const f=pr.slice(i+1).filter(x=>x.t-pr[i].t>3000);
+ if(a.v<.6&&f.length>=3)return media(f);
+ if(b&&b.t-a.t<5000){const k=(T-a.t)/(b.t-a.t);return{lat:a.lat+k*(b.lat-a.lat),lon:a.lon+k*(b.lon-a.lon),acc:Math.max(a.acc,b.acc),n:1}}
+ const e=(T-a.t)/1000;if(a.v<.6&&e<15)return{...a,n:1};
+ if(e<3&&a.h!=null){const m=a.v*e,g=a.h*Math.PI/180;return{lat:a.lat+m*Math.cos(g)/111320,lon:a.lon+m*Math.sin(g)/(111320*Math.cos(a.lat*Math.PI/180)),acc:a.acc+m/3,n:1}}
+ if(e<3&&a.acc+a.v*e<=40)return{...a,acc:a.acc+a.v*e,n:1};
+ throw 0}
+function fix({coords:c,timestamp}){const ora=Date.now(),t=Math.abs(timestamp-ora)<5000?Math.min(timestamp,ora):ora;
+ const h=storia.at(-1);if(!h||t>h.t){storia.push({lat:c.latitude,lon:c.longitude,acc:c.accuracy,t,h:Number.isFinite(c.heading)?c.heading:null,v:c.speed??(h?metri([h.lat,h.lon],[c.latitude,c.longitude])/Math.max(.2,(t-h.t)/1000):0)});while(storia[0].t<t-90000)storia.shift()}
+ let ll=[c.latitude,c.longitude],primo=!ultimo;
  if(errGps){errGps=false;avviso('')}
  ultimo={lat:c.latitude,lon:c.longitude,acc:c.accuracy,t,v:c.speed};if(camp&&camp.at(-1)?.ts!==timestamp)camp.push({...ultimo,ts:timestamp});posto();$('prec').textContent='±'+Math.round(c.accuracy)+' m';
  if(!io){io=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="io"></div>',iconSize:[20,20]}),interactive:false}).addTo(map);cerchio=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1a73e8',fillOpacity:.1,interactive:false}).addTo(map)}
@@ -859,9 +873,11 @@ let pc=null,fotoD=null;
 function apriPin(p){pc=p;fotoD=p.foto||null;$('pinT').textContent=p.id?'Modifica pin':'Nuovo pin';$('tipo').value=p.tipo||'Riferimento';optSt(p.stato);$('nota').value=p.nota||'';$('foto').value='';$('pinDelR').hidden=!p.id;$('pinDelR').style.display=p.id?'':'none';ant();$('dPin').showModal()}
 function optSt(x){const t=$('tipo').value,z=$('st');x=x||z.value||stP;z.textContent='';$('stR').style.display=POZ[t]?'':'none';if(POZ[t]){for(const k of POZ[t].slice(1))z.add(new Option(statoT(k),k));z.value=statoOk(t,x)}}$('tipo').onchange=()=>optSt();
 function ant(){$('ant').hidden=!fotoD;if(fotoD)$('ant').src=fotoD;$('fotoT').textContent=fotoD?'Cambia foto':'Scatta o scegli una foto'}
-let dur=+(ls('dur')??10);$('dur').value=dur;$('dur').onchange=e=>{dur=+e.target.value;ls('dur',dur)};
+let dur=ls('modo')||'auto',preso=null;$('dur').value=dur;
+const notaS=()=>$('simN').textContent=dur==='auto'?'La posizione è già stata presa quando hai toccato Simbolo: scegli con calma. In auto usala da passeggero o fermati.':'Dopo la scelta resta fermo finché finisce la misura.';notaS();
+$('dur').onchange=e=>{dur=e.target.value;ls('modo',dur);preso=null;notaS()};
 // raccoglie misure per "dur" secondi; null se annullato
-async function misura(){const u=await fresca();if(!dur)return{...u,n:1};
+async function misura(T=Date.now()){if(dur==='auto')return{...await istante(T),T};const u=await fresca();
  camp=[{...u,ts:-1}];const t0=Date.now(),buone=()=>{const b=camp.filter(x=>x.t-t0>3000);return media(b.length>=3?b:camp)};let fine=null,giro=false;$('misNo').onclick=()=>fine='no';$('misOk').onclick=()=>fine='ok';$('dMis').oncancel=()=>fine='no';$('dMis').showModal();
  try{while(!fine){const p=(Date.now()-t0)/1000,m=buone();$('misB').value=Math.min(1,p/dur);$('misT').textContent=`${Math.max(0,Math.ceil(dur-p))} s · ±${Math.ceil(m.acc)} m · ${camp.length} misure`;
    if(p>=dur)break;if(camp.slice(-2).length===2&&camp.slice(-2).every(x=>x.v>1)||map.distance([u.lat,u.lon],[camp.at(-1).lat,camp.at(-1).lon])>Math.max(15,3*u.acc))fine='mosso';
@@ -874,13 +890,17 @@ const testoQ=p=>p.acc?'±'+p.acc+' m'+(p.misure>1?`, media di ${p.misure} misure
 $('pin').onclick=async()=>{try{const u=await misura();if(u)apriPin({lat:u.lat,lon:u.lon,...qual(u),t:Date.now()})}catch{avviso('Posizione non disponibile. Puoi tenere premuto sulla mappa per mettere il pin a mano.',8000)}};
 // pozzetto: un tocco, salvato subito e aggiunto come vertice della tratta
 function tavola(){$('sRE').setAttribute('aria-pressed',stP===RE);$('sES').setAttribute('aria-pressed',stP===ES);$('sim').textContent='';
- const gruppo=(h,l)=>{const e=document.createElement('h3');e.textContent=h;$('sim').append(e);for(const t of l){const x=POZ[t]?stP:null,b=document.createElement('button');b.innerHTML=svg(t,x)+`<span>${t}</span>`;b.onclick=()=>{$('dSim').close();usato={t,x};ls('usato',t+'|'+(x||''));ripeti();stato();segna(t,x)};$('sim').append(b)}};
+ const gruppo=(h,l)=>{const e=document.createElement('h3');e.textContent=h;$('sim').append(e);for(const t of l){const x=POZ[t]?stP:null,b=document.createElement('button');b.innerHTML=svg(t,x)+`<span>${t}</span>`;b.onclick=()=>{$('dSim').close();usato={t,x};ls('usato',t+'|'+(x||''));ripeti();stato();const q=preso??Date.now();preso=null;segna(t,x,q)};$('sim').append(b)}};
  gruppo('Pozzetti: '+statoT(stP).toLowerCase(),Object.keys(POZ).filter(t=>POZ[t].includes(stP)));gruppo('Altri elementi',Object.keys(SIM).filter(t=>!POZ[t]))}
 for(const[i,x]of[['sRE',RE],['sES',ES]])$(i).onclick=()=>{stP=x;ls('statoP',x);tavola()};tavola();
-$('poz').onclick=()=>{if(rec)$('dSim').showModal()};$('simNo').onclick=()=>$('dSim').close();$('rip').onclick=()=>segna(usato.t,usato.x);
-async function segna(tipo,st){if(!rec||$('poz').disabled)return;const t=rec;$('poz').disabled=$('rip').disabled=true;try{let u;try{u=await misura()}catch{return avviso(tipo+' NON salvato: manca il GPS. Riprova o tieni premuto sulla mappa.',10000)}
- if(!u)return;const n=Date.now(),lat=+u.lat.toFixed(7),lon=+u.lon.toFixed(7),acc=Math.ceil(u.acc),p={id:uid(),trackId:t.id,t:n,lat,lon,...qual(u),tipo,...(st?{stato:st}:{}),num:await numero(t.id,tipo),nota:'',foto:null};
- await put('pins',p);const s=t.segs.at(-1),a=s.at(-1),d=a?map.distance([a[0],a[1]],[lat,lon]):1;if(d>=1&&acc<=50){t.dist+=a?d:0;s.push([lat,lon,n,acc,null]);kal={lat,lon,t:n,salti:0};await salva(t);if(!vista)disegna(t)}
+$('poz').onclick=()=>{if(!rec)return;preso=Date.now();$('dSim').showModal()};$('simNo').onclick=()=>$('dSim').close();$('rip').onclick=()=>segna(usato.t,usato.x);
+// mette il punto nella linea secondo l'ora del tocco, anche se intanto l'auto e andata avanti
+function inserisci(t,p){const D=(a,b)=>metri([a[0],a[1]],[b[0],b[1]]);let s=t.segs.at(-1);for(const x of t.segs)if(x.length&&x[0][2]<=p[2]&&x.at(-1)[2]>=p[2])s=x;
+ let i=s.length;while(i>0&&s[i-1][2]>p[2])i--;const a=s[i-1],b=s[i];if(a&&D(a,p)<1)return;
+ t.dist+=(a?D(a,p):0)+(b?D(p,b):0)-(a&&b?D(a,b):0);s.splice(i,0,p);if(!b)kal={lat:p[0],lon:p[1],t:p[2],salti:0}}
+async function segna(tipo,st,T=Date.now()){if(!rec||$('poz').disabled)return;const t=rec;$('poz').disabled=$('rip').disabled=true;try{let u;try{u=await misura(T)}catch{return avviso(tipo+' NON salvato: manca il GPS. Riprova o tieni premuto sulla mappa.',10000)}
+ if(!u)return;const n=u.T||Date.now(),lat=+u.lat.toFixed(7),lon=+u.lon.toFixed(7),acc=Math.ceil(u.acc),p={id:uid(),trackId:t.id,t:n,lat,lon,...qual(u),tipo,...(st?{stato:st}:{}),num:await numero(t.id,tipo),nota:'',foto:null};
+ await put('pins',p);if(acc<=50)inserisci(t,[lat,lon,n,acc,null]);await salva(t);if(!vista)disegna(t);
  navigator.vibrate?.(80);await mostraPin();avviso(`${nomeP(p)}${st?' '+st.toLowerCase():''} salvato, ${testoQ(p)}.`+(u.mosso?' Ti muovevi: ho usato una sola misura.':acc>10?' GPS poco preciso: controlla la posizione.':' Toccalo per aggiungere nota o foto.'),6000)}catch{avviso(tipo+' NON salvato: memoria piena.',10000)}finally{setTimeout(()=>$('poz').disabled=$('rip').disabled=false,700)}};
 map.on('contextmenu',e=>!bozza&&apriPin({lat:e.latlng.lat,lon:e.latlng.lng}));
 $('foto').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);fotoD=c.toDataURL('image/jpeg',.8);ant()}catch{$('fotoT').textContent='Foto non leggibile, provane un’altra'}};
