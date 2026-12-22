@@ -688,6 +688,7 @@ footer{color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 #sim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sim button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:92px;padding:8px 4px;background:#fff;border:1.5px solid var(--riga);color:var(--ink);font-size:13px;line-height:1.15}#sim svg{width:44px;height:44px}
 #aNorm.reg #poz,#aNorm.reg #rip{min-height:78px;font-size:19px}#aNorm.reg #rip{font-size:15px}
 #aNorm.reg{display:grid;grid-template-columns:repeat(6,1fr)}#aNorm.reg button{grid-column:span 2;font-size:16px;line-height:1.15}#aNorm.reg #poz,#aNorm.reg #rip{grid-column:span 3}#fot{background:var(--scuro);color:#fff;border:2px solid #fff}
+.tr{padding:8px 0;border-top:1px solid var(--riga);font-size:15px;overflow-wrap:anywhere}.tr span{display:block;color:var(--sub)}#sez{margin-bottom:8px}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}.min{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.min button{padding:0;min-height:0;aspect-ratio:1;overflow:hidden;background:#e5e9ec}.min img{width:100%;height:100%;object-fit:cover;display:block}
 #dCam{max-width:none;width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;background:#000;color:#fff}#dCam[open]{display:flex;flex-direction:column}#vid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}#dCam .barra{padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#101820}#camT{margin:0 0 8px;font-size:15px;min-height:21px}#dCam label{margin:0 0 4px;font-weight:400;font-size:14px}#camA{margin-bottom:10px}
 .sc{display:grid;grid-template-columns:1fr 84px 1fr;gap:12px;align-items:center}#camS{width:84px;height:84px;border-radius:50%;padding:0;background:#fff;border:6px solid #8795a3;background-clip:padding-box}#camS:disabled{opacity:.4}
@@ -728,9 +729,9 @@ input[type=text],textarea,select{width:100%;min-height:48px;padding:10px;border:
 <dialog id="dMis"><div class="corpo"><h2>Misuro la posizione: resta fermo</h2><p id="misT" role="status"></p><progress id="misB" max="1" value="0"></progress><p class="nota">Tieni il telefono sopra il punto, lontano da muri e auto. Se ti muovi, la media si ferma.</p><div class="gr"><button class="sec" id="misNo">Annulla</button><button class="pr" id="misOk">Salva subito</button></div></div></dialog>
 <dialog id="dSim"><div class="corpo"><h2>Che cosa segni qui?</h2><div class="seg" role="group" aria-label="Stato del pozzetto"><button id="sRE">Realizzato</button><button id="sES">Esistente</button></div><div id="sim"></div><label for="dur">Precisione dei punti</label><select id="dur"><option value="auto">In auto: quando tocchi Simbolo</option><option value="10">Da fermo: media di 10 secondi</option><option value="30">Da fermo: media di 30 secondi</option><option value="60">Da fermo: media di 60 secondi</option></select><p class="nota" id="simN"></p><div class="gr" style="grid-template-columns:1fr"><button class="sec" id="simNo">Annulla</button></div></div></dialog>
 <dialog id="dLista"><div class="corpo"><h2>Le mie tratte</h2><div id="elenco"></div><p class="nota">Tutto resta solo su questo telefono. Se cancelli i dati del browser perdi le tratte: esportale. Versione <span id="ver"></span></p><div class="gr" style="grid-template-columns:1fr"><button class="sec" id="listaNo">Chiudi</button></div></div></dialog>
-<dialog id="dTr"><form class="corpo" id="fTr"><h2>Tratta</h2><label for="nome">Nome</label><input type="text" id="nome" required><p id="info" class="vuoto"></p>
+<dialog id="dTr"><form class="corpo" id="fTr"><h2>Tratta</h2><label for="nome">Nome</label><input type="text" id="nome" required><p id="info" class="vuoto"></p><div id="sez"></div>
 <div class="gr"><button class="pr">Salva nome</button><button type="button" class="pr" id="vedi">Vedi sulla mappa</button><button type="button" class="sec" id="mod" style="grid-column:1/-1">Modifica vertici</button><button type="button" class="pr" id="gpkg" style="grid-column:1/-1">File per QGIS, modificabile</button><button type="button" class="sec" id="gpx">Scarica GPX</button><button type="button" class="sec" id="rep">Scarica report</button><button type="button" class="sec" id="kmz">Scarica KMZ</button><button type="button" class="pr" id="zipF">Scarica foto</button><button type="button" class="sec" id="gj">Pozzetti GeoJSON</button><button type="button" class="sec" id="gjA">Altri punti GeoJSON</button><button type="button" class="del" id="trDel">Elimina</button><button type="button" class="sec" id="trNo">Chiudi</button></div>
-<p class="nota">File per QGIS: un GeoPackage con percorso, pozzetti e altri punti, già con i simboli, da modificare in QGIS o QField. GPX: Organic Maps. KMZ: Google Earth, con le foto. Report: pagina con note e foto. Scarica foto: ZIP con le foto a piena qualità, posizione GPS dentro ogni file, più un elenco.</p></form></dialog>
+<p class="nota">File per QGIS: un GeoPackage con i tratti, pozzetti, altri punti e foto (in uno ZIP insieme alle foto, con la posizione GPS dentro), già con i simboli, da modificare in QGIS o QField. GPX: Organic Maps. KMZ: Google Earth, con le foto. Report: pagina con note e foto. Scarica foto: ZIP con le foto a piena qualità, posizione GPS dentro ogni file, più un elenco.</p></form></dialog>
 
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -3280,17 +3281,40 @@ new ResizeObserver(()=>map.invalidateSize({pan:false})).observe($('mappa'));
 map.on('dragstart',()=>segui=false);
 const stile={color:'#c8102e',weight:6,opacity:.85};
 const tela=L.canvas({padding:.3}),punto=p=>L.circleMarker([p[0],p[1]],{renderer:tela,radius:4,color:'#c8102e',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(gLinea);
-function disegna(t){gLinea.clearLayers();linea=null;if(!t)return;
- t.segs.forEach((s,i)=>{linea=L.polyline(s.map(p=>[p[0],p[1]]),stile).addTo(gLinea);const a=t.segs[i-1]?.at(-1);if(a&&s[0])L.polyline([[a[0],a[1]],[s[0][0],s[0][1]]],{color:'#51606f',weight:3,dashArray:'4 8'}).addTo(gLinea)});const q=t.segs.flat(),k=Math.ceil(q.length/3000);q.forEach((p,i)=>{if(i%k===0)punto(p)})}
+// RIPASSI: un tratto su una strada gia registrata (andata e ritorno) non viene contato di nuovo.
+// Conta come ripasso solo se si resta entro il corridoio per almeno 25 m: un incrocio attraversato non basta.
+const RIP={run:25,coda:40},tolR=p=>Math.min(25,Math.max(12,1.5*(p[3]||8)));
+function distSeg(p,a,b){const k=Math.cos(p[0]*Math.PI/180)*111320,ax=(a[1]-p[1])*k,ay=(a[0]-p[0])*111320,bx=(b[1]-p[1])*k,by=(b[0]-p[0])*111320,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l)):0;return Math.hypot(ax+u*dx,ay+u*dy)}
+function dentro(t,tol){const S=t.segs;let si=S.length-1,i=S[si].length-1,L=0,pr=S[si][i];const p=pr;
+ while(L<RIP.coda){if(i>0){i--;L+=metri(S[si][i],pr);pr=S[si][i]}else{do si--;while(si>=0&&!S[si].length);if(si<0)return false;i=S[si].length-1;L+=metri(S[si][i],pr);pr=S[si][i]}}
+ const g=tol/111320;for(let a=0;a<=si;a++){const q=S[a],e=a<si?q.length-1:i;if(e===0&&metri(p,q[0])<tol)return true;for(let j=1;j<=e;j++){const x=q[j-1],y=q[j];if(Math.min(x[0],y[0])-g>p[0]||Math.max(x[0],y[0])+g<p[0])continue;if(distSeg(p,x,y)<tol)return true}}return false}
+function aggiungi(t,p){const s=t.segs.at(-1),a=s.at(-1);p[5]=0;s.push(p);if(!a){t.run=null;return 0}
+ const l=metri(a,p);if(!dentro(t,tolR(p))){t.dist+=l;t.run=null;return 0}
+ const r=t.run||={len:0,ts:[],ok:0};if(r.ok){p[5]=1;return 0}
+ t.dist+=l;r.len+=l;r.ts.push(p[2]);if(r.len<RIP.run)return 0;
+ r.ok=1;for(let j=s.length-1;j>0&&r.ts.length;j--){const k=r.ts.indexOf(s[j][2]);if(k>=0){s[j][5]=1;t.dist-=metri(s[j-1],s[j]);r.ts.splice(k,1)}}r.ts=[];return 1}
+function ricalcola(t){const v=t.segs;t.segs=[];t.dist=0;t.run=null;for(const q of v){t.segs.push([]);t.run=null;for(const p of q)aggiungi(t,[p[0],p[1],p[2],p[3],p[4]])}if(!t.segs.length)t.segs=[[]];t.rv=1;return t}
+// TRATTI: ogni pin o simbolo messo col GPS durante la registrazione chiude un tratto e ne apre un altro
+const tagli=(t,ps)=>t.vertici?[]:ps.filter(p=>p.trackId===t.id&&p.tipo!=='Foto'&&p.acc!=null&&p.t>t.start&&p.t<(t.end||9e15)).sort((a,b)=>a.t-b.t);
+function sezioni(t,ps){const c=tagli(t,ps),o=Array.from({length:c.length+1},(_,k)=>({n:k+1,da:c[k-1]||null,a:c[k]||null,len:0,rip:0,parti:[],ini:null,fin:null}));let ci=0;
+ for(const q of t.segs){let lin=null,lk=-1;for(let i=1;i<q.length;i++){const a=q[i-1],p=q[i];while(ci<c.length&&p[2]!=null&&c[ci].t<p[2])ci++;const z=o[ci],l=metri(a,p);z.ini??=a[2];z.fin=p[2]??z.fin;
+  if(p[5]){z.rip+=l;lin=null;continue}z.len+=l;if(lin&&lk===ci)lin.push(p);else{lin=[a,p];lk=ci;z.parti.push(lin)}}}return o}
+const nomeT=(z,t)=>`${z.da?nomeP(z.da):'Partenza'} → ${z.a?nomeP(z.a):t===rec?'in corso':'Arrivo'}`;
+let pinC={id:null,ps:[]};
+const colT=['#c8102e','#e07000'],stileR={color:'#51606f',weight:4,opacity:.7,dashArray:'2 9'};
+function disegna(t){gLinea.clearLayers();linea=null;if(!t)return;const c=pinC.id===t.id?tagli(t,pinC.ps).map(p=>p.t):[];let ci=0;
+ t.segs.forEach((s,i)=>{for(let j=0;j<s.length;j++){const p=s[j];while(ci<c.length&&p[2]!=null&&c[ci]<p[2])ci++;const r=j?p[5]||0:(s[1]?.[5]||0);
+   if(linea&&linea.r===r&&linea.k===ci&&linea.si===i)linea.addLatLng([p[0],p[1]]);else{const pr=j?[[s[j-1][0],s[j-1][1]]]:[];linea=L.polyline([...pr,[p[0],p[1]]],r?stileR:{...stile,color:colT[ci%2]}).addTo(gLinea);Object.assign(linea,{r,k:ci,si:i})}}
+  if(!s.length)linea=null;const a=t.segs[i-1]?.at(-1);if(a&&s[0])L.polyline([[a[0],a[1]],[s[0][0],s[0][1]]],{color:'#51606f',weight:3,dashArray:'4 8'}).addTo(gLinea)});const q=t.segs.flat(),k=Math.ceil(q.length/3000);q.forEach((p,i)=>{if(i%k===0)punto(p)})}
 const nomeP=p=>p.num?p.tipo+(SIM[p.tipo]?' n. ':' ')+p.num:p.tipo,statoT=x=>x?x[0]+x.slice(1).toLowerCase():'';
 const numero=async(id,t)=>Math.max(0,...(await pinsDi(id)).map(p=>p.tipo===t&&p.num||0))+1;
-async function mostraPin(){const id=(vista||rec)?.id||'libera';const ps=await pinsDi(id);gPin.clearLayers();
+async function mostraPin(){const id=(vista||rec)?.id||'libera';const ps=await pinsDi(id);gPin.clearLayers();const cam=pinC.id!==id||tagli({id,start:0},ps).length!==tagli({id,start:0},pinC.ps).length;pinC={id,ps};if(cam&&!bozza&&(vista||rec))disegna(vista||rec);
  for(const p of ps)L.marker([p.lat,p.lon],{title:p.tipo,icon:SIM[p.tipo]?L.divIcon({className:'',html:`<div class="sm">${svg(p.tipo,p.stato)}<b>${+p.num||''}</b></div>`,iconSize:[38,38],popupAnchor:[0,-16]}):p.tipo==='Pozzetto'?L.divIcon({className:'',html:`<div class="pz">${+p.num||''}</div>`,iconSize:[32,32],popupAnchor:[0,-14]}):L.divIcon({className:'',html:`<div class="sp" style="background:${TIPI[p.tipo]||'#0b4ea2'}"></div>`,iconSize:[30,30],iconAnchor:[15,36],popupAnchor:[0,-34]})})
   .bindPopup(()=>{const d=document.createElement('div'),b=document.createElement('b'),n=document.createElement('div'),a=document.createElement('a'),e=document.createElement('button');
    b.textContent=nomeP(p)+' · '+fdata(p.t);n.style.whiteSpace='pre-line';n.textContent=[statoT(p.stato),p.nota,p.lat+', '+p.lon+' ('+testoQ(p)+')'].filter(Boolean).join('\n');a.textContent='Portami qui con Google Maps';a.href=`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;a.target='_blank';a.rel='noopener';
    e.textContent='Modifica';e.className='sec';e.onclick=()=>{map.closePopup();apriPin(p)};d.append(b,n);
    const z=document.createElement('div');fotoDi('p',p.id).then(fs=>{if(!fs.length)return;const i=new Image,u=URL.createObjectURL(fs[0].prev);i.onload=()=>URL.revokeObjectURL(u);i.src=u;i.alt='Foto del punto';i.onclick=()=>apriFoto(fs[0],p);z.append(i);if(fs.length>1){const q=document.createElement('div');q.textContent=fs.length+' foto: tocca Modifica per vederle tutte';z.append(q)}});d.append(z,a,e);return d},{maxWidth:240}).addTo(gPin)}
-function stato(){if(bozza)return;const t=vista||rec;$('titolo').textContent=t?t.name:'Tratte';$('km').textContent=fkm(t?.dist||0);$('tempo').textContent=t?fdur((t.end||Date.now())-t.start):'0:00';
+function stato(){if(bozza)return;const t=vista||rec;$('titolo').textContent=t?t.name:'Tratte';let z=null;if(t===rec&&!vista&&rec&&pinC.id===rec.id){const q=sezioni(rec,pinC.ps);if(q.length>1)z=q.at(-1)}$('km').textContent=fkm(z?z.len:t?.dist||0);$('km').nextElementSibling.textContent=z?`tratto ${z.n} · totale ${fkm(t.dist)}`:'distanza';$('tempo').textContent=t?fdur((t.end||Date.now())-t.start):'0:00';
  $('rec').textContent=rec?'Ferma e salva':'Registra';$('rec').className=rec?'on':'';$('poz').hidden=!rec;$('dis').hidden=!!rec;$('aNorm').className=rec?'azioni reg':'azioni';$('rip').hidden=!rec||!usato;$('poz').style.gridColumn=usato?'':'1/-1';$('rec').style.order=rec?2:0;$('pin').style.order=rec?1:0}
 let usato=null,stP=RE;const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
 {const[t,x]=(ls('usato')||'').split('|');if(SIM[t])usato={t,x:statoOk(t,x)};if(ls('statoP')===ES)stP=ES}
@@ -3316,7 +3340,7 @@ function avviaGps(){
  if(watch!=null)navigator.geolocation.clearWatch(watch);negato=false;
  watch=navigator.geolocation.watchPosition(fix,async e=>{if(e.code===1)negato=true;const m=await motivo(e);if(negato||!ultimo||Date.now()-ultimo.t>15000)guasto(m)},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 // percorso: usa le posizioni del telefono cosi come sono (sono gia filtrate dal chip) e scarta solo i salti impossibili
-const metri=(a,b)=>L.CRS.Earth.distance(L.latLng(a),L.latLng(b));
+const ll2=x=>Array.isArray(x)?L.latLng(x[0],x[1]):L.latLng(x),metri=(a,b)=>L.CRS.Earth.distance(ll2(a),ll2(b));
 let kal=null;
 function filtra(c,t){const q=[c.latitude,c.longitude];
  if(kal&&t-kal.t<30000&&kal.salti<3&&metri([kal.lat,kal.lon],q)>60*(t-kal.t)/1000+3*c.accuracy+20){kal.salti++;return null}
@@ -3350,9 +3374,8 @@ function fix({coords:c,timestamp}){const ora=Date.now(),t=Math.abs(timestamp-ora
  if(!rec||c.accuracy>30)return;ll=filtra(c,t);if(!ll)return;
  let s=rec.segs.at(-1);const a=s.at(-1),p=[+ll[0].toFixed(7),+ll[1].toFixed(7),t,Math.round(c.accuracy),c.altitude==null?null:Math.round(c.altitude)];
  if(a){const d=map.distance([a[0],a[1]],ll);if(d<Math.max(5,c.accuracy/3))return;
-  if(t-a[2]>60000&&d>300){rec.segs.push(s=[]);rec.buchi=(rec.buchi||0)+1;avviso('Registrazione interrotta per '+fdur(t-a[2])+': il tratto mancante è tratteggiato e non è contato. Tieni lo schermo acceso.',15000);s.push(p);if(!vista)disegna(rec);salvaRec();return}
-  rec.dist+=d}
- s.push(p);if(!vista){if(linea){linea.addLatLng(ll);punto(p)}else disegna(rec)}
+  if(t-a[2]>60000&&d>300){rec.segs.push(s=[]);rec.buchi=(rec.buchi||0)+1;avviso('Registrazione interrotta per '+fdur(t-a[2])+': il tratto mancante è tratteggiato e non è contato. Tieni lo schermo acceso.',15000);aggiungi(rec,p);if(!vista)disegna(rec);salvaRec();return}}
+ const cambio=aggiungi(rec,p);if(!vista){if(!cambio&&linea&&linea.r===(p[5]||0)&&linea.si===rec.segs.length-1){linea.addLatLng(ll);punto(p)}else disegna(rec)}
  if(t-ultimoSalva>2000)salvaRec()}
 function salvaRec(){if(rec){ultimoSalva=Date.now();salva(rec)}}
 async function sveglia(){if(!rec||document.hidden)return;try{wake=await navigator.wakeLock.request('screen')}catch{avviso('Non riesco a tenere acceso lo schermo: allunga lo spegnimento automatico nelle impostazioni.',12000)}}
@@ -3362,7 +3385,7 @@ addEventListener('pagehide',salvaRec);
 $('rec').onclick=async()=>{
  if(!rec&&!ultimo){if(!errGps)avviso('Aspetta che il GPS trovi la posizione, poi tocca di nuovo Registra.',8000);avviaGps();return}
  if(rec){const t=rec;t.end=Date.now();t.attiva=false;rec=null;await salva(t);wake?.release().catch(()=>{});wake=null;vista=t;disegna(t);await mostraPin();stato();apriTr(t);return}
- const n=Date.now();rec={id:uid(),name:'Tratta '+fdata(n),start:n,end:null,dist:0,segs:[[]],attiva:true};vista=null;segui=true;await salva(rec);navigator.storage?.persist?.();
+ const n=Date.now();rec={id:uid(),name:'Tratta '+fdata(n),start:n,end:null,dist:0,segs:[[]],attiva:true,rv:1};vista=null;segui=true;await salva(rec);navigator.storage?.persist?.();
  disegna(rec);mostraPin();stato();avviaGps();sveglia();if(ultimo)map.setView([ultimo.lat,ultimo.lon],16);avviso('Registrazione avviata. Lascia questa pagina aperta: lo schermo resta acceso.',6000)};
 $('centra').onclick=()=>{segui=true;if(vista&&!bozza){vista=null;disegna(rec);mostraPin();stato()}if(ultimo)map.setView([ultimo.lat,ultimo.lon],Math.max(16,map.getZoom()));else{avviso('Cerco il segnale GPS…',8000);avviaGps()}};
 
@@ -3433,7 +3456,7 @@ async function misura(T=Date.now()){if(dur==='auto')return{...await istante(T),T
   return fine==='mosso'?{...u,n:1,mosso:true}:buone()}finally{camp=null;$('dMis').close()}}
 const qual=u=>({acc:Math.ceil(u.acc),misure:u.n,...(u.disp!=null?{disp:u.disp}:{})});
 const testoQ=p=>p.acc?'±'+p.acc+' m'+(p.misure>1?`, media di ${p.misure} misure`:''):'messo a mano';
-$('pin').onclick=async()=>{try{const u=await misura();if(u)apriPin({lat:u.lat,lon:u.lon,...qual(u),t:Date.now()})}catch{avviso('Posizione non disponibile. Puoi tenere premuto sulla mappa per mettere il pin a mano.',8000)}};
+$('pin').onclick=async()=>{try{const u=await misura();if(u)apriPin({lat:u.lat,lon:u.lon,...qual(u),t:u.T||Date.now()})}catch{avviso('Posizione non disponibile. Puoi tenere premuto sulla mappa per mettere il pin a mano.',8000)}};
 // pozzetto: un tocco, salvato subito e aggiunto come vertice della tratta
 function tavola(){$('sRE').setAttribute('aria-pressed',stP===RE);$('sES').setAttribute('aria-pressed',stP===ES);$('sim').textContent='';
  const gruppo=(h,l)=>{const e=document.createElement('h3');e.textContent=h;$('sim').append(e);for(const t of l){const x=POZ[t]?stP:null,b=document.createElement('button');b.innerHTML=svg(t,x)+`<span>${t}</span>`;b.onclick=()=>{$('dSim').close();usato={t,x};ls('usato',t+'|'+(x||''));ripeti();stato();const q=preso??Date.now();preso=null;segna(t,x,q)};$('sim').append(b)}};
@@ -3443,17 +3466,17 @@ $('poz').onclick=()=>{if(!rec)return;preso=Date.now();$('dSim').showModal()};$('
 // mette il punto nella linea secondo l'ora del tocco, anche se intanto l'auto e andata avanti
 function inserisci(t,p){const D=(a,b)=>metri([a[0],a[1]],[b[0],b[1]]);let s=t.segs.at(-1);for(const x of t.segs)if(x.length&&x[0][2]<=p[2]&&x.at(-1)[2]>=p[2])s=x;
  let i=s.length;while(i>0&&s[i-1][2]>p[2])i--;const a=s[i-1],b=s[i];if(a&&D(a,p)<1)return;
- t.dist+=(a?D(a,p):0)+(b?D(p,b):0)-(a&&b?D(a,b):0);s.splice(i,0,p);if(!b)kal={lat:p[0],lon:p[1],t:p[2],salti:0}}
+ if(b){p[5]=b[5]||0;if(!b[5])t.dist+=(a?D(a,p):0)+D(p,b)-(a?D(a,b):0);s.splice(i,0,p)}else if(s===t.segs.at(-1))aggiungi(t,p);else{p[5]=0;t.dist+=a?D(a,p):0;s.push(p)}if(!b)kal={lat:p[0],lon:p[1],t:p[2],salti:0}}
 async function segna(tipo,st,T=Date.now()){if(!rec||$('poz').disabled)return;const t=rec;$('poz').disabled=$('rip').disabled=true;try{let u;try{u=await misura(T)}catch{return avviso(tipo+' NON salvato: manca il GPS. Riprova o tieni premuto sulla mappa.',10000)}
  if(!u)return;const n=u.T||Date.now(),lat=+u.lat.toFixed(7),lon=+u.lon.toFixed(7),acc=Math.ceil(u.acc),p={id:uid(),trackId:t.id,t:n,lat,lon,...qual(u),tipo,...(st?{stato:st}:{}),num:await numero(t.id,tipo),nota:'',foto:null};
- await put('pins',p);if(acc<=50)inserisci(t,[lat,lon,n,acc,null]);await salva(t);if(!vista)disegna(t);
+ await put('pins',p);if(acc<=50)inserisci(t,[lat,lon,n,acc,null]);await salva(t);
  ultimoP=p;navigator.vibrate?.(80);await mostraPin();avviso(`${nomeP(p)}${st?' '+st.toLowerCase():''} salvato, ${testoQ(p)}.`+(u.mosso?' Ti muovevi: ho usato una sola misura.':acc>10?' GPS poco preciso: controlla la posizione.':' Per fotografarlo tocca Foto.'),6000)}catch{avviso(tipo+' NON salvato: memoria piena.',10000)}finally{setTimeout(()=>$('poz').disabled=$('rip').disabled=false,700)}};
 map.on('contextmenu',e=>!bozza&&apriPin({lat:e.latlng.lat,lon:e.latlng.lng}));
 $('foto').onchange=async e=>{const x=[...e.target.files];e.target.value='';$('fotoT').textContent='Carico…';let no=0;for(const f of x)try{fN.push(await daFile(f));mini()}catch{no++}$('fotoT').textContent=no?no+' non leggibili':'Dalla galleria'};
 $('pinNo').onclick=()=>$('dPin').close();
 $('fPin').onsubmit=async e=>{e.preventDefault();let t=rec||vista;if(!t&&!pc.id){t=await get('tracks','libera');if(!t){t={id:'libera',name:'Pin senza tratta',start:Date.now(),end:Date.now(),dist:0,segs:[]};await salva(t)}}
  const p={...pc,id:pc.id||uid(),trackId:pc.trackId||t.id,t:pc.t||Date.now(),lat:+pc.lat.toFixed(7),lon:+pc.lon.toFixed(7),tipo:$('tipo').value,nota:$('nota').value.trim(),foto:null};if(SIM[p.tipo]||p.tipo==='Pozzetto'||p.tipo==='Foto'){if(!p.num||pc.tipo!==p.tipo)p.num=await numero(p.trackId,p.tipo)}else delete p.num;if(POZ[p.tipo])p.stato=$('st').value;else delete p.stato;
- try{await put('pins',p);for(const f of fN)await put('foto',{...f,pinId:p.id,trackId:p.trackId});for(const f of fX)await del('foto',f.id);ultimoP=p;$('dPin').close();mostraPin();avviso('Pin salvato.',2500)}catch{$('dPin').close();avviso('Pin non salvato: memoria piena.')}};
+ try{await put('pins',p);if(!pc.id&&rec&&p.trackId===rec.id&&p.acc!=null&&p.acc<=50&&p.tipo!=='Foto'){inserisci(rec,[p.lat,p.lon,p.t,p.acc,null]);await salva(rec)}for(const f of fN)await put('foto',{...f,pinId:p.id,trackId:p.trackId});for(const f of fX)await del('foto',f.id);ultimoP=p;$('dPin').close();mostraPin();avviso('Pin salvato.',2500)}catch{$('dPin').close();avviso('Pin non salvato: memoria piena.')}};
 $('pinDel').onclick=async()=>{if(confirm('Eliminare questo pin e le sue foto?')){for(const f of await fotoDi('p',pc.id))await del('foto',f.id);await del('pins',pc.id);$('dPin').close();mostraPin()}};
 
 // --- disegno a vertici: tocco = nuovo, trascina = sposta, tocco sulla linea = inserisci ---
@@ -3475,8 +3498,8 @@ map.on('click',e=>{if(bozza){bozza.v.push([e.latlng.lat,e.latlng.lng]);cV()}});
 $('vQui').onclick=async()=>{let u;try{u=await misura()}catch{return avviso('Posizione non disponibile.',5000)}if(!u||!bozza)return;if(u.acc>10)avviso('GPS poco preciso (±'+Math.ceil(u.acc)+' m): controlla il vertice.',6000);bozza.v.push([u.lat,u.lon]);map.panTo([u.lat,u.lon]);cV()};
 $('vUndo').onclick=()=>{bozza.v.pop();cV()};
 $('vNo').onclick=()=>{if(!bozza.v.length||confirm(bozza.id?'Uscire senza salvare le modifiche?':'Buttare questo disegno?'))esci()};
-$('vOk').onclick=async()=>{if(bozza.v.length<2)return avviso('Servono almeno due vertici.',5000);const n=Date.now(),o=bozza.id&&await get('tracks',bozza.id);
- const t=o||{id:uid(),name:'Tratta '+fdata(n),start:n,end:n,vertici:true};t.segs=[bozza.v.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),null,null,null])];t.dist=lung(bozza.v);
+$('vOk').onclick=async()=>{ricalcola.salta=0;if(bozza.v.length<2)return avviso('Servono almeno due vertici.',5000);const n=Date.now(),o=bozza.id&&await get('tracks',bozza.id);
+ const t=o||{id:uid(),name:'Tratta '+fdata(n),start:n,end:n,vertici:true};t.segs=[bozza.v.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),null,null,null])];t.dist=lung(bozza.v);ricalcola(t);
  try{await put('tracks',t)}catch{return avviso('Tratta non salvata: memoria piena o bloccata.')}vista=t;esci();apriTr(t)};
 $('mod').onclick=async()=>{if(rec)return $('dTr').close(),avviso('Prima ferma la registrazione in corso.',5000);$('dTr').close();vista=tc;await mostraPin();entra({id:tc.id,nome:tc.name,v:tc.segs[0].map(p=>[p[0],p[1]])});map.fitBounds(bozza.v,{padding:[50,50],maxZoom:17})};
 
@@ -3487,16 +3510,18 @@ $('lista').onclick=async()=>{const ts=(await all('tracks')).sort((a,b)=>b.start-
  for(const t of ts){const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span'),k=ps.filter(p=>p.trackId===t.id).length;b.className='riga';n.textContent=t.name;s.textContent=(t.id===rec?.id?'In registrazione · ':'')+(t.id==='libera'?'':fkm(t.dist)+' · ')+k+' pin';b.append(n,s);b.onclick=()=>{$('dLista').close();t.id===rec?.id?$('centra').click():apriTr(t)};e.append(b)}
  $('dLista').showModal()};
 $('listaNo').onclick=()=>$('dLista').close();$('trNo').onclick=()=>$('dTr').close();
-function apriTr(t){tc=t;$('nome').value=t.name;$('info').textContent=`${fdata(t.start)} · ${fkm(t.dist)} · ${t.vertici?t.segs[0].length+' vertici':fdur((t.end||t.start)-t.start)}`+(t.buchi?` · ${t.buchi} interruzioni`:'');$('mod').style.display=t.vertici?'':'none';$('dTr').showModal()}
+async function aggiorna(t){if(t.rv||t===rec)return t;ricalcola(t);await salva(t);return t}
+function righeT(t,ps){const q=sezioni(t,ps);return q.length<2&&!q[0].rip?'':q.map(z=>`<div class="tr"><b>Tratto ${z.n}</b> ${esc(nomeT(z,t))}<span>${fkm(z.len)}${z.rip?' · ripasso non contato '+fkm(z.rip):''}</span></div>`).join('')}
+async function apriTr(t){t=await aggiorna(t);tc=t;$('sez').innerHTML=righeT(t,await pinsDi(t.id));$('nome').value=t.name;$('info').textContent=`${fdata(t.start)} · ${fkm(t.dist)} · ${t.vertici?t.segs[0].length+' vertici':fdur((t.end||t.start)-t.start)}`+(t.buchi?` · ${t.buchi} interruzioni`:'');$('mod').style.display=t.vertici?'':'none';$('dTr').showModal()}
 $('fTr').onsubmit=async e=>{e.preventDefault();tc.name=$('nome').value.trim()||tc.name;await salva(tc);if(vista?.id===tc.id)vista=tc;stato();$('dTr').close();avviso('Nome salvato.',2500)};
-$('vedi').onclick=async()=>{$('dTr').close();vista=tc;segui=false;disegna(tc);await mostraPin();stato();const b=L.latLngBounds([]);tc.segs.flat().forEach(p=>b.extend([p[0],p[1]]));gPin.eachLayer(m=>b.extend(m.getLatLng()));if(b.isValid())map.fitBounds(b,{padding:[40,40],maxZoom:17})};
+$('vedi').onclick=async()=>{$('dTr').close();vista=tc;segui=false;await mostraPin();disegna(tc);stato();const b=L.latLngBounds([]);tc.segs.flat().forEach(p=>b.extend([p[0],p[1]]));gPin.eachLayer(m=>b.extend(m.getLatLng()));if(b.isValid())map.fitBounds(b,{padding:[40,40],maxZoom:17})};
 $('trDel').onclick=async()=>{if(!confirm('Eliminare la tratta e tutti i suoi pin? Non si può annullare.'))return;for(const f of await fotoDi('t',tc.id))await del('foto',f.id);for(const p of await pinsDi(tc.id))await del('pins',p.id);await del('tracks',tc.id);if(vista?.id===tc.id){vista=null;disegna(rec);mostraPin();stato()}$('dTr').close()};
 function scarica(txt,tipo,est){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:tipo}));a.href=u;a.download=tc.name.replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'')+est;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 const iso=t=>new Date(t).toISOString();
 $('gpx').onclick=async()=>{const ps=await pinsDi(tc.id);scarica(`<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Tratte" xmlns="http://www.topografix.com/GPX/1/1">
 ${ps.map(p=>`<wpt lat="${p.lat}" lon="${p.lon}"><time>${iso(p.t)}</time><name>${esc(p.num?nomeP(p):p.nota.split('\n')[0].slice(0,60)||p.tipo)}</name><desc>${esc([statoT(p.stato),p.nota,'Posizione: '+testoQ(p)].filter(Boolean).join(' - '))}</desc><sym>${esc(p.tipo)}</sym><type>${esc(p.tipo)}</type></wpt>`).join('\n')}
-<trk><name>${esc(tc.name)}</name>${tc.segs.filter(s=>s.length).map(s=>'<trkseg>'+s.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[4]==null?'':`<ele>${p[4]}</ele>`}${p[2]?`<time>${iso(p[2])}</time>`:''}</trkpt>`).join('')+'</trkseg>').join('')}</trk></gpx>`,'application/gpx+xml','.gpx')};
+${sezioni(tc,ps).filter(z=>z.parti.length).map(z=>`<trk><name>${esc(tc.name+' - tratto '+z.n)}</name><desc>${esc(nomeT(z,tc)+' - '+Math.round(z.len)+' m')}</desc>`+z.parti.map(s=>'<trkseg>'+s.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}">${p[4]==null?'':`<ele>${p[4]}</ele>`}${p[2]?`<time>${iso(p[2])}</time>`:''}</trkpt>`).join('')+'</trkseg>').join('')+'</trk>').join('\n')}</gpx>`,'application/gpx+xml','.gpx')};
 async function geo(poz){const ps=(await pinsDi(tc.id)).filter(p=>!!POZ[p.tipo]===poz);if(!ps.length)return $('dTr').close(),avviso(poz?'Questa tratta non ha pozzetti.':'Questa tratta non ha altri punti.',5000);
  scarica(JSON.stringify({type:'FeatureCollection',features:ps.map(p=>({type:'Feature',geometry:{type:'Point',coordinates:[p.lon,p.lat]},properties:{...(poz?{TIPO_POZZE:POZ[p.tipo][0],Stato:p.stato}:{}),tipo:p.tipo,nome:nomeP(p),numero:p.num??null,nota:p.nota,precisione_m:p.acc??null,misure:p.misure??null,dispersione_m:p.disp??null,data_ora:iso(p.t),tratta:tc.name}}))}),'application/geo+json',poz?'-pozzetti.geojson':'-altri-punti.geojson')}
 $('gj').onclick=()=>geo(true);$('gjA').onclick=()=>geo(false);
@@ -3509,12 +3534,14 @@ function geom(segs){const n=!!segs,mk=(len,f)=>{const v=new DataView(new ArrayBu
  return n?mk(8+9+segs.reduce((a,x)=>a+9+16*x.length,0),w=>{w.b(1);w.i(5);w.i(segs.length);for(const x of segs){w.b(1);w.i(2);w.i(x.length);for(const p of x){w.d(p[1]);w.d(p[0])}}}):(lon,lat)=>mk(29,w=>{w.b(1);w.i(1);w.d(lon);w.d(lat)})}
 $('gpkg').onclick=async()=>{const b=$('gpkg');b.disabled=true;b.textContent='Preparo il file…';try{const{S,m}=await motore(),ps=await pinsDi(tc.id),pf=new Map(ps.map(p=>[p.id,p])),ff=(await fotoDi('t',tc.id)).filter(f=>pf.has(f.pinId)),db=new S.Database(m),sg=tc.segs.filter(x=>x.length>1),pt=geom();
  const ins=(t,o)=>{const k=Object.keys(o);db.run(`INSERT INTO "${t}"(${k.map(x=>`"${x}"`)}) VALUES(${k.map(()=>'?')})`,Object.values(o).map(x=>x??null))};
- if(sg.length)ins('percorso',{geom:geom(sg),nome:tc.name,inizio:iso(tc.start),fine:iso(tc.end||tc.start),lunghezza_m:Math.round(tc.dist),interruzioni:tc.buchi||0});
+ const sz=sezioni(tc,ps).filter(z=>z.parti.length);for(const z of sz)ins('percorso',{geom:geom(z.parti),nome:tc.name,tratto:z.n,da:z.da?nomeP(z.da):'Partenza',a:z.a?nomeP(z.a):'Arrivo',inizio:z.ini?iso(z.ini):null,fine:z.fin?iso(z.fin):null,lunghezza_m:Math.round(z.len),ripasso_m:Math.round(z.rip),interruzioni:tc.buchi||0});
  for(const p of ps){const z=POZ[p.tipo];ins(z?'pozzetti':'altri_punti',{geom:pt(p.lon,p.lat),...(z?{TIPO_POZZE:z[0],Stato:p.stato}:{tipo:p.tipo}),numero:p.num,nome:nomeP(p),nota:p.nota,precisione_m:p.acc,misure:p.misure,data_ora:iso(p.t),tratta:tc.name,foto:ff.filter(f=>f.pinId===p.id).map(f=>nomeF(f,p)).join('; ')||null})}
  for(const f of ff){const p=pf.get(f.pinId);ins('foto',{geom:pt(f.lon??p.lon,f.lat??p.lat),file:'foto/'+nomeF(f,p),elemento:nomeP(p),nota:p.nota,quota_m:f.alt,precisione_m:f.acc??(f.posDa==='file'?null:p.acc),posizione:testoF(f),data_ora:iso(f.t),tratta:tc.name})}
  const cont=(t,n,c)=>{db.run('UPDATE gpkg_ogr_contents SET feature_count=? WHERE table_name=?',[n,t]);if(!n)return;let a=[1e9,1e9,-1e9,-1e9];for(const[la,lo]of c)a=[Math.min(a[0],lo),Math.min(a[1],la),Math.max(a[2],lo),Math.max(a[3],la)];db.run('UPDATE gpkg_contents SET min_x=?,min_y=?,max_x=?,max_y=?,last_change=? WHERE table_name=?',[...a,iso(Date.now()),t])};
- cont('percorso',sg.length?1:0,sg.flat());cont('foto',ff.length,ff.map(f=>[f.lat??pf.get(f.pinId).lat,f.lon??pf.get(f.pinId).lon]));for(const[t,v]of[['pozzetti',true],['altri_punti',false]]){const q=ps.filter(p=>!!POZ[p.tipo]===v);cont(t,q.length,q.map(p=>[p.lat,p.lon]))}
- const f=db.export();db.close();scarica(f,'application/geopackage+sqlite3','.gpkg')}catch(e){$('dTr').close();avviso('File per QGIS non creato. La prima volta serve internet: controlla la connessione e riprova.',9000)}finally{b.disabled=false;b.textContent='File per QGIS, modificabile'}};
+ cont('percorso',sz.length,sz.flatMap(z=>z.parti.flat()));cont('foto',ff.length,ff.map(f=>[f.lat??pf.get(f.pinId).lat,f.lon??pf.get(f.pinId).lon]));for(const[t,v]of[['pozzetti',true],['altri_punti',false]]){const q=ps.filter(p=>!!POZ[p.tipo]===v);cont(t,q.length,q.map(p=>[p.lat,p.lon]))}
+ const f=db.export();db.close();const nm=tc.name.replace(/[^\p{L}\d]+/gu,'-').replace(/^-|-$/g,'')||'tratta';
+ if(!ff.length)return scarica(f,'application/geopackage+sqlite3','.gpkg');let i=0;
+ scarica(await zip([[nm+'.gpkg',f],['LEGGIMI.txt','Estrai tutto in una cartella. Apri '+nm+'.gpkg in QGIS: la cartella foto deve restare accanto al file.\r\nOgni foto ha dentro la posizione GPS (EXIF): QGIS la legge anche con Processing > Importa foto geotaggate.\r\n'],...ff.map(x=>['foto/'+nomeF(x,pf.get(x.pinId)),()=>{b.textContent=`Foto ${++i} di ${ff.length}`;return finale(x,pf.get(x.pinId))}])]),'application/zip','-QGIS.zip')}catch(e){$('dTr').close();avviso('File per QGIS non creato. La prima volta serve internet: controlla la connessione e riprova.',9000)}finally{b.disabled=false;b.textContent='File per QGIS, modificabile'}};
 // zip senza compressione: basta per un KMZ
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
 async function zip(fs){const e=new TextEncoder,parti=[],cen=[];let off=0;
@@ -3541,13 +3568,13 @@ $('zipF').onclick=async()=>{const b=$('zipF');b.disabled=true;try{const ps=new M
 $('rep').onclick=async()=>{const ps=await pinsDi(tc.id),im={};for(const f of await fotoDi('t',tc.id))(im[f.pinId]||=[]).push(await dataU(f.prev));scarica(`<!DOCTYPE html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(tc.name)}</title><style>body{font:16px/1.5 sans-serif;max-width:760px;margin:auto;padding:16px}section{border-top:1px solid #bbb;padding:12px 0;break-inside:avoid}img{max-width:100%;max-height:480px}h2{font-size:18px;margin:0}</style><h1>${esc(tc.name)}</h1><p>${esc($('info').textContent)}</p>${ps.map((p,i)=>`<section>${SIM[p.tipo]?svg(p.tipo,p.stato).replace('<svg','<svg width="48" height="48"'):''}<h2>${i+1}. ${esc(nomeP(p))}</h2><p>${p.stato?statoT(p.stato)+' · ':''}${fdata(p.t)} · <a href="https://www.google.com/maps?q=${p.lat},${p.lon}">${p.lat}, ${p.lon}</a> · ${testoQ(p)}</p><p style="white-space:pre-wrap">${esc(p.nota)}</p>${(im[p.id]||[]).map(u=>`<img src="${u}" alt="">`).join('')}</section>`).join('')||'<p>Nessun pin.</p>'}</html>`,'text/html','.html')};
 
 // --- aggiornamenti: il telefono puo tenere in memoria una versione vecchia
-const VER='2026-12-18 16:14';$('ver').textContent=VER;
+const VER='2026-12-22 10:52';$('ver').textContent=VER;
 async function controlla(){try{const x=await fetch('versione.txt?'+Date.now(),{cache:'no-store'}),v=x.ok?(await x.text()).trim():'';if(v&&v!==VER)$('agg').hidden=false}catch{}}
 $('agg').onclick=async()=>{if(rec)return avviso('Prima ferma e salva la registrazione, poi aggiorna.',6000);try{await fetch('./',{cache:'reload'})}catch{}location.replace('./?v='+Date.now())};
 controlla();setInterval(()=>{if(!document.hidden)controlla()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)controlla()});
 
 // --- avvio: riprende una registrazione rimasta aperta ---
-(async()=>{try{const a=(await all('tracks')).find(t=>t.attiva);if(a){if(confirm('C’è una registrazione non chiusa: '+a.name+'. Vuoi continuarla?')){rec=a;disegna(a);sveglia()}else{a.attiva=false;a.end=a.segs.flat().at(-1)?.[2]||a.start;await salva(a)}}}catch{avviso('Archivio non disponibile: non usare la navigazione in incognito.')}
+(async()=>{try{const a=(await all('tracks')).find(t=>t.attiva);if(a){if(confirm('C’è una registrazione non chiusa: '+a.name+'. Vuoi continuarla?')){rec=a.rv?a:ricalcola(a);disegna(a);sveglia()}else{a.attiva=false;a.end=a.segs.flat().at(-1)?.[2]||a.start;await salva(a)}}}catch{avviso('Archivio non disponibile: non usare la navigazione in incognito.')}
  stato();await mostraPin().catch(()=>{});if(!rec)try{const b=JSON.parse(localStorage.getItem('bozza'));if(b?.v?.length){if(b.id)vista=await get('tracks',b.id)||null;entra(b);map.fitBounds(b.v,{padding:[50,50],maxZoom:17})}}catch{}
  avviaGps();navigator.serviceWorker?.register('sw.js').catch(()=>{})})();
 }</script></body></html>
